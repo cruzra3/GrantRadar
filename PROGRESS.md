@@ -2,7 +2,7 @@
 
 ## Tarea 1. Crear el perfil de la organización
 
-**Tarea y estado:** en curso. Plan aprobado por el usuario. Pendiente de aprobación de cierre.
+**Tarea y estado:** completada. El usuario aprobó el cierre el 9 de diciembre de 2026. La implementación quedó registrada en el commit `71d6f1e`.
 
 **Plan de trabajo:** crear una aplicación local de Streamlit en español para capturar la misión, ubicación, industria, población atendida y tipo de proyecto de una organización. Al validar el formulario, mostrar un resumen del perfil y conservarlo durante la sesión. Los cinco campos serían obligatorios y se tratarían como texto. Archivos propuestos: `PROJECT.md` para precisar el alcance de esta tarea y declarar la tecnología, `README.md` para documentar los comandos, `requirements.txt` para declarar Streamlit, `app.py` para la interfaz y `PROGRESS.md` para registrar los resultados. La tarea se considerará lista para revisión cuando la aplicación arranque con las instrucciones documentadas, acepte un perfil completo, explique qué campos faltan y sea usable en pantallas anchas y estrechas.
 
@@ -25,4 +25,4 @@
 - La instalación en la nueva `.venv` falló inicialmente al resolver PyPI. La descarga autorizada se interrumpió tras comprobar el funcionamiento con Streamlit preinstalado en otro entorno. En la revisión posterior, la `.venv` de GrantRadar ya tenía Streamlit 1.68.0. `python -m pip check` confirmó que sus dependencias están en orden y las pruebas de AppTest volvieron a pasar en esa `.venv`.
 - El usuario confirmó que la prueba manual en el navegador pasó el 9 de diciembre de 2026.
 
-**Pendientes:** obtener aprobación para marcar la tarea como completada. Las fuentes de convocatorias, la compatibilidad, el calendario y las notificaciones quedan para tareas posteriores.
+**Pendientes:** ninguno para esta tarea. Las fuentes de convocatorias, la compatibilidad, el calendario y las notificaciones quedan para tareas posteriores.
