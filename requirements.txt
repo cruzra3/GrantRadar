@@ -1,0 +1,2 @@
+# Streamlit muestra el formulario y mantiene el perfil durante la sesión.
+streamlit==1.68.0

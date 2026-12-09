@@ -46,7 +46,7 @@ Prioriza una interfaz intuitiva, adaptable a móviles y computadoras, navegació
 - Tarea y estado: pendiente, en curso, completada o bloqueada.
 - Plan de trabajo: objetivo, funciones, archivos y criterios de éxito.
 - Cambios realizados: archivos y decisiones.
-- Plan de pruebas: instrucciones manuales numeradas en español, paso a paso, con resultados esperados.
+- Plan de pruebas: instrucciones manuales numeradas a nivel de grado 6, en español, paso a paso, con resultados esperados.
 - Resultados de pruebas: pruebas ejecutadas, éxitos, fallos y verificaciones pendientes.
 - Pendientes: errores, dudas y trabajo restante.
 

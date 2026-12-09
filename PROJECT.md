@@ -26,3 +26,7 @@ Mercado existente: Instrumentl ofrece servicios de búsqueda y gestión de subve
 Instrumentl Grant Platform+1
 Monetización propuesta: $19–49 mensuales.
 Otros nombres: FundingScout, GrantMatch, FundFinder Pro.
+
+## Tarea 1. Perfil de la organización
+
+Aplicación local en español con Python 3.14 y Streamlit. El formulario pide cinco campos de texto obligatorios: misión, ubicación, industria, población atendida y tipo de proyecto. Un envío válido actualiza el resumen y conserva el perfil en memoria durante la sesión. Esta tarea solo requiere Streamlit. Consulta [README.md](README.md) para instalar y ejecutar la aplicación.
