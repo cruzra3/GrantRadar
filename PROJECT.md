@@ -1,0 +1,28 @@
+3. GrantRadar
+Descubridor inteligente de subvenciones y fondos.
+Potencial muy alto
+Dificultad baja-media
+Problema: Muchas organizaciones pierden oportunidades de recibir fondos porque desconocen los programas disponibles o sus fechas de vencimiento.
+Descripción: La aplicación recopilaría convocatorias de subvenciones gubernamentales y fundaciones privadas.
+Una organización podría especificar su misión, ubicación, industria, población que atiende y tipo de proyecto. El sistema identificaría las subvenciones potencialmente compatibles.
+Input:
+•	Grants.gov
+•	Portales de fundaciones privadas.
+•	Páginas de instituciones gubernamentales.
+•	Convocatorias y documentos PDF.
+Procesamiento:
+•	Clasificación de subvenciones.
+•	Extracción de cantidades disponibles.
+•	Análisis preliminar de elegibilidad.
+•	Identificación de fechas límite.
+•	Cálculo de compatibilidad.
+Output:
+•	Lista personalizada de subvenciones.
+•	Cantidad de fondos anunciada.
+•	Requisitos preliminares.
+•	Calendario de solicitudes.
+•	Notificaciones de nuevas oportunidades.
+Mercado existente: Instrumentl ofrece servicios de búsqueda y gestión de subvenciones desde $299 mensuales con pago anual. Grants.gov también dispone de canales RSS públicos, lo cual facilita considerablemente el desarrollo inicial. 
+Instrumentl Grant Platform+1
+Monetización propuesta: $19–49 mensuales.
+Otros nombres: FundingScout, GrantMatch, FundFinder Pro.
