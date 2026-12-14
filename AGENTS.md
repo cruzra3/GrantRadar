@@ -3,8 +3,12 @@
 ## Alcance
 
 Este repositorio contiene `ProtocoloDev02`, una plantilla documental para crear
-aplicaciones con Python, Streamlit y SQLite mediante ChatGPT o Codex. En la
-estructura actual no hay una aplicación implementada ni dependencias de código.
+aplicaciones con Python, Streamlit y SQLite mediante ChatGPT o Codex.  El nombre
+`ProtocoloDev02` sera cambiado a el nombre de la aplicacion eventualmente pero 
+inicialmente es solo el nombre de la plantilla generica a usarse en conjunto con 
+`PROJECT.md` y `PROGRESS.md`. `PROJECT.md` y `PROGRESS.md` estaran vacios pero 
+se les poblara con texto eventualmente cuando se empieze a trabajar creando la 
+aplicacion.
 
 Lee los documentos relevantes antes de realizar cambios:
 

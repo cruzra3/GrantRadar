@@ -1,6 +1,6 @@
 # GrantRadar
 
-GrantRadar es un proyecto para descubrir subvenciones según el perfil de una organización. La primera tarea permite crear y revisar ese perfil en una sesión local.
+GrantRadar es un proyecto para descubrir subvenciones según el perfil de una organización. El perfil de una organización se conserva en SQLite local.
 
 ## Cómo empezar
 
@@ -20,3 +20,17 @@ python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Abre la dirección que muestra la terminal. Para verificar el formulario, sigue el plan de pruebas de [PROGRESS.md](PROGRESS.md). Para detener el servidor, presiona Ctrl+C.
+
+## Buscar convocatorias
+
+Con la aplicación abierta, escribe una palabra como `education` y pulsa **Buscar**. Puedes buscar sin llenar el perfil. Necesitas internet para consultar Grants.gov. Solo se envían la palabra clave, el límite de 20 y el filtro de convocatorias publicadas. Evita escribir datos privados.
+
+Abre la ficha oficial para verificar los requisitos y el cierre. Las fechas numéricas de Grants.gov usan mes/día/año. Para probar la búsqueda, sigue la tarea 2 de [PROGRESS.md](PROGRESS.md).
+
+## Mi Organización
+
+Abre la pestaña **Mi Organización**, completa los cinco campos y pulsa **Guardar perfil**. Para editar, vuelve a esa pestaña y pulsa **Guardar cambios** después de modificar los datos. Revisa el resumen para confirmar lo guardado. Para borrar el perfil, marca la confirmación y pulsa **Eliminar perfil**.
+
+SQLite viene con Python. El archivo `grantradar.sqlite3` se crea junto a la aplicación y queda excluido de Git. Todas las sesiones de esta instalación comparten el mismo perfil. Quien tenga acceso al archivo puede leerlo. Si el perfil anterior sigue en la sesión, revisa los valores y guárdalos para conservarlos.
+
+Para comprobar la sintaxis ejecuta `python -m py_compile app.py database.py` en el entorno activo. Sigue las pruebas de la tarea 3 en [PROGRESS.md](PROGRESS.md) con datos ficticios.

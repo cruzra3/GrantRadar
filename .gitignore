@@ -13,3 +13,7 @@ __pycache__/
 
 # Archivos de macOS
 .DS_Store
+
+# Perfil privado y archivos auxiliares de SQLite
+/grantradar.sqlite3
+/grantradar.sqlite3-*

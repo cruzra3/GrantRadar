@@ -26,3 +26,78 @@
 - El usuario confirmó que la prueba manual en el navegador pasó el 9 de diciembre de 2026.
 
 **Pendientes:** ninguno para esta tarea. Las fuentes de convocatorias, la compatibilidad, el calendario y las notificaciones quedan para tareas posteriores.
+
+--------------------------------------------------
+
+## Tarea 2. Buscar convocatorias en Grants.gov
+
+**Tarea y estado:** en curso. Plan aprobado el 13 de diciembre de 2026. El usuario confirmó que PROJECT.md y PROGRESS.md guían el alcance.
+
+**Plan de trabajo:** añadir una búsqueda por palabra clave para ver hasta 20 convocatorias publicadas en Grants.gov. Cada resultado mostrará el título, la agencia, la fecha de cierre si está disponible y un enlace a la ficha oficial. La interfaz mostrará un aviso si no hay resultados o si el servicio no responde. Se propone usar [Search2, la API pública de Grants.gov](https://www.grants.gov/api/common/search2), con la biblioteca estándar de Python. Solo se enviará la palabra clave y los parámetros de búsqueda. El perfil quedará en la sesión. Archivos previstos: `app.py`, `grants_gov.py` (nuevo), `PROJECT.md`, `README.md` y `PROGRESS.md`. La tarea estará lista para revisión cuando una búsqueda real muestre datos que coincidan con la ficha oficial, los avisos sean claros y el formulario de perfil siga funcionando.
+
+**Cambios realizados:** se revisaron los archivos y se registró este plan. La rama `main` estaba limpia al inicio y el cierre de la tarea 1 consta en el commit `522a7f6`. `AGENTS.md` aún describe una plantilla sin aplicación, aunque `app.py` y `requirements.txt` ya existen.
+
+**Plan de pruebas:**
+
+1. Abre GrantRadar con los pasos del `README.md`. Deja vacía la palabra clave y pulsa **Buscar**. Debe pedirte que escribas una palabra.
+2. Escribe `education` y pulsa **Buscar**. Si hay resultados, abre una ficha y compara el título, la agencia y la fecha de cierre cuando esté disponible. Si no hay resultados, prueba una palabra que aparezca en una convocatoria publicada en Grants.gov.
+3. Busca `zzzzgrantsradar0000`. Si Grants.gov devuelve cero resultados, la aplicación debe mostrar un aviso que lo explique.
+4. Simula una falla de conexión durante la prueba. La aplicación debe mostrar un aviso en español y permitir otra búsqueda.
+5. Guarda un perfil ficticio, haz una búsqueda y vuelve al resumen del perfil. Los cinco datos deben seguir visibles.
+
+**Resultados de pruebas:** se revisó la documentación oficial de Search2. En la planificación quedaron pendientes la consulta y las pruebas.
+
+**Implementación y verificación del 13 de diciembre de 2026**
+
+- Se añadió la consulta en `grants_gov.py`, la búsqueda independiente en `app.py` y las instrucciones en `README.md` y `PROJECT.md`. La respuesta real usa `agency` y el ejemplo oficial usa `agencyName`. Se aceptan ambos.
+- `.venv/bin/python -m py_compile app.py grants_gov.py` terminó sin errores. La primera consulta con curl falló por la restricción de red. Con acceso autorizado respondió Search2.
+- Con `.venv/bin/python` y AppTest en scripts temporales, `education` mostró 20 fichas y `zzzzgrantsradar0000` mostró el aviso esperado. El lector web no mostró el detalle dinámico de Grants.gov. Se comprobó en [Simpler.Grants.gov](https://simpler.grants.gov/opportunity/057c2537-c4d5-4b51-b827-e764c81997d4) que coinciden título TCUP, agencia U.S. National Science Foundation y cierre del 11 de enero de 2027.
+- La primera simulación falló al convertir un generador a JSON en el script de prueba. Tras usar una lista pasaron las comprobaciones de entrada vacía, cero resultados, tiempo de espera agotado, respuesta dañada, reintento, límite de 20, cierre ausente, parámetros sin perfil y conservación de los cinco valores.
+- `git diff --check` señaló espacios finales preexistentes en AGENTS.md, fuera del alcance.
+
+**Pendientes:** comprobar visualmente la apertura del enlace en navegador y solicitar aprobación de cierre.
+
+--------------------------------------------------
+
+## Tarea 3. Mantenimiento de una organización
+
+**Tarea y estado:** completada el 14 de diciembre de 2026. Autorizada el 13 de diciembre de 2026.
+
+**Plan de trabajo:** separar búsqueda y mantenimiento con pestañas en app.py. Crear database.py para leer, actualizar y borrar un único perfil local con SQLite. Excluir los datos en .gitignore y documentar el uso en PROJECT.md y README.md. Se requiere recuperar los cinco campos al reiniciar, validar cambios, confirmar el borrado y conservar la búsqueda.
+
+**Plan de pruebas:**
+
+1. Abre Mi Organización. Completa los cinco campos con datos de prueba y guarda. Debe aparecer el resumen.
+2. Reinicia la aplicación y abre Mi Organización. Debes ver los cinco valores.
+3. Cambia la misión y guarda. Debe quedar un solo perfil actualizado.
+4. Escribe solo espacios en Ubicación y guarda. Debe aparecer un error y conservarse el resumen anterior.
+5. Busca education en Buscar Subvenciones. Vuelve a Mi Organización. El perfil debe seguir disponible.
+6. Solo con un perfil de prueba, intenta eliminarlo sin confirmar. Debe conservarse. Confirma y elimina. Al volver a abrir la aplicación los campos deben estar vacíos.
+
+**Cambios realizados:** app.py presenta dos pestañas sin menú lateral. database.py usa SQLite incluido en Python y limita la tabla a una fila. Se actualizó la documentación y se excluyeron la base y sus archivos auxiliares de Git. El perfil temporal anterior se ofrece para guardar si aún está disponible.
+
+**Resultados de pruebas:** pasaron `.venv/bin/python -m py_compile app.py database.py` y `git check-ignore grantradar.sqlite3 grantradar.sqlite3-wal`. Con scripts temporales ejecutados mediante `.venv/bin/python -`, AppTest verificó las pestañas, alta, recuperación en otra sesión, edición sin duplicados, rechazo de espacios, búsqueda simulada, borrado con y sin confirmación y aviso ante un error de SQLite. Dos procesos independientes guardaron y recuperaron los cinco valores en una base temporal. No se usaron datos reales del perfil.
+
+**Pruebas manuales:** el 14 de diciembre de 2026, el usuario confirmó que la Tarea 3 pasó las pruebas. La consulta real se probó en la tarea 2. Se conservó la preparación de Git de esa tarea por separado.
+
+**Ajuste de la tarea 3.** En app.py, mostrar los cinco campos juntos en el orden del formulario. Verificar que Misión aparezca primero y Tipo de proyecto una sola vez al guardar, editar y reabrir.
+
+**Cambio y resultados.** app.py usa un solo bloque de texto para el resumen. Pasaron `.venv/bin/python -m py_compile app.py` y AppTest con `.venv/bin/python -` sobre SQLite temporal. El texto coincidió con los cinco valores esperados al guardar, editar una misión de varias líneas y abrir sesiones nuevas. La captura posterior mostró que el navegador juntaba los campos.
+
+1. Recarga Mi Organización y busca Resumen del perfil.
+2. Comprueba que la misión aparece primero y que el tipo de proyecto aparece una sola vez al final.
+
+**Ajuste visual.** La captura muestra que el navegador juntó los campos. En app.py usar una fila independiente por campo y verificar las cinco filas en orden.
+
+**Resultado.** Cada campo tiene un bloque HTML independiente con etiqueta en negrita. Pasaron `.venv/bin/python -m py_compile app.py` y `git diff --check -- app.py PROGRESS.md`. Con `.venv/bin/python -`, AppTest generó cinco bloques en orden sin duplicados y conservó los caracteres especiales como texto en una base temporal. Playwright no está instalado en el entorno.
+
+1. Recarga Mi Organización.
+2. Verifica que cada etiqueta del resumen empiece en una línea nueva.
+
+**Pestañas.** Ajustar en app.py y PROJECT.md el nombre de la primera pestaña a «Buscar Subvenciones» y verificar que el botón siga diciendo «Buscar».
+
+**Resultado.** Se actualizó la etiqueta. AppTest con `.venv/bin/python -` confirmó ambas pestañas y el botón. Pasó `git diff --check -- app.py PROJECT.md PROGRESS.md`.
+
+**Mayúscula en la segunda pestaña.** Actualizar app.py, README.md y PROJECT.md y comprobar ambas etiquetas.
+
+**Resultado.** AppTest con `.venv/bin/python -` confirmó «Buscar Subvenciones» y «Mi Organización». Pasó `git diff --check -- app.py README.md PROJECT.md PROGRESS.md`.

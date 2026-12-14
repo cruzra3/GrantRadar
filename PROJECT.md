@@ -30,3 +30,11 @@ Otros nombres: FundingScout, GrantMatch, FundFinder Pro.
 ## Tarea 1. Perfil de la organización
 
 Aplicación local en español con Python 3.14 y Streamlit. El formulario pide cinco campos de texto obligatorios: misión, ubicación, industria, población atendida y tipo de proyecto. Un envío válido actualiza el resumen y conserva el perfil en memoria durante la sesión. Esta tarea solo requiere Streamlit. Consulta [README.md](README.md) para instalar y ejecutar la aplicación.
+
+## Tarea 2. Buscar convocatorias en Grants.gov
+
+La búsqueda manual por palabra clave muestra hasta 20 convocatorias publicadas con título, agencia, cierre y enlace oficial. Se usa [Search2](https://www.grants.gov/api/common/search2) con la biblioteca estándar de Python. El perfil permanece en la sesión y no participa en la consulta.
+
+## Tarea 3. Mi Organización
+
+Dos pestañas horizontales separan Buscar Subvenciones y Mi Organización. Desde esta versión un perfil único se guarda en SQLite local mediante sqlite3 de Python. Los cinco campos se recuperan al reiniciar, se editan juntos y solo se borran tras confirmar. El perfil sigue fuera de las consultas a Grants.gov.
