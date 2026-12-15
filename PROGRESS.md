@@ -31,7 +31,7 @@
 
 ## Tarea 2. Buscar convocatorias en Grants.gov
 
-**Tarea y estado:** en curso. Plan aprobado el 13 de diciembre de 2026. El usuario confirmó que PROJECT.md y PROGRESS.md guían el alcance.
+**Tarea y estado:** completada. El usuario aprobó el cierre el 15 de diciembre de 2026. Plan aprobado el 13 de diciembre de 2026. El usuario confirmó que PROJECT.md y PROGRESS.md guían el alcance. El código de esta tarea quedó guardado en el commit `adaf581`, junto con la tarea 3.
 
 **Plan de trabajo:** añadir una búsqueda por palabra clave para ver hasta 20 convocatorias publicadas en Grants.gov. Cada resultado mostrará el título, la agencia, la fecha de cierre si está disponible y un enlace a la ficha oficial. La interfaz mostrará un aviso si no hay resultados o si el servicio no responde. Se propone usar [Search2, la API pública de Grants.gov](https://www.grants.gov/api/common/search2), con la biblioteca estándar de Python. Solo se enviará la palabra clave y los parámetros de búsqueda. El perfil quedará en la sesión. Archivos previstos: `app.py`, `grants_gov.py` (nuevo), `PROJECT.md`, `README.md` y `PROGRESS.md`. La tarea estará lista para revisión cuando una búsqueda real muestre datos que coincidan con la ficha oficial, los avisos sean claros y el formulario de perfil siga funcionando.
 
@@ -55,7 +55,9 @@
 - La primera simulación falló al convertir un generador a JSON en el script de prueba. Tras usar una lista pasaron las comprobaciones de entrada vacía, cero resultados, tiempo de espera agotado, respuesta dañada, reintento, límite de 20, cierre ausente, parámetros sin perfil y conservación de los cinco valores.
 - `git diff --check` señaló espacios finales preexistentes en AGENTS.md, fuera del alcance.
 
-**Pendientes:** comprobar visualmente la apertura del enlace en navegador y solicitar aprobación de cierre.
+**Cierre del 15 de diciembre de 2026:** el usuario aprobó el cierre. La apertura del enlace en el navegador no quedó registrada como una prueba aparte.
+
+**Pendientes:** ninguno para esta tarea. `AGENTS.md` aún describe una plantilla sin aplicación. Esto queda fuera del alcance de la tarea 2.
 
 --------------------------------------------------
 
@@ -101,3 +103,38 @@
 **Mayúscula en la segunda pestaña.** Actualizar app.py, README.md y PROJECT.md y comprobar ambas etiquetas.
 
 **Resultado.** AppTest con `.venv/bin/python -` confirmó «Buscar Subvenciones» y «Mi Organización». Pasó `git diff --check -- app.py README.md PROJECT.md PROGRESS.md`.
+
+--------------------------------------------------
+
+## Tarea 4. Ordenar las subvenciones por afinidad con el perfil
+
+**Tarea y estado:** pendiente de aprobación. Plan propuesto el 14 de diciembre de 2026.
+
+**Plan de trabajo**
+
+El objetivo es ayudar a la organización a decidir qué convocatorias revisar primero. La búsqueda actual recupera hasta 20 fichas con título, agencia, cierre y enlace. Para esta primera versión se comparará el perfil con los títulos. La afinidad indica coincidencias de palabras y no confirma la elegibilidad.
+
+1. En Buscar Subvenciones, ofrecer la opción «Ordenar por afinidad con mi perfil». Conservar el orden original al desactivarla. Sin perfil, permitir la búsqueda habitual e indicar dónde crear uno.
+2. Comparar localmente los cinco campos guardados con cada título. Ignorar mayúsculas, acentos y palabras comunes. Usar palabras completas y un pequeño glosario español-inglés revisable, por ejemplo, salud y health. Mostrar las equivalencias usadas.
+3. Contar una vez cada campo que tenga coincidencias. Mostrar, por ejemplo, «2 de 5 campos coinciden» y explicar qué palabras coinciden en cada campo. Ordenar de mayor a menor y conservar el orden original en empates. Mantener visibles las fichas sin coincidencias.
+4. Recalcular al editar o borrar el perfil sin repetir la consulta. Enviar a Grants.gov únicamente la búsqueda habitual. No añadir servicios externos ni dependencias.
+
+**Archivos previstos:** app.py para la opción y las explicaciones, compatibilidad.py para comparar y ordenar, PROJECT.md y README.md para documentar el alcance y el uso, y PROGRESS.md para registrar resultados.
+
+**Criterios de éxito:** se conservan todas las fichas y sus enlaces, el orden se puede restaurar, cada coincidencia se puede comprobar y el perfil permanece en el equipo. La pantalla explica que un título puede omitir requisitos y dirige al usuario a la ficha oficial.
+
+**Cambios realizados:** solo se registró el plan.
+
+**Plan de pruebas manuales**
+
+1. En una instalación de prueba sin perfil, busca «health». Debes poder buscar sin crear una organización.
+2. Guarda un perfil ficticio con «Salud» en Industria y «Puerto Rico» en Ubicación. Activa la opción. Si un título incluye «Health», debe aparecer la coincidencia con Industria.
+3. Revisa las fichas. Las que tengan más campos en común deben aparecer primero. Desactiva la opción y comprueba que vuelve el orden inicial.
+4. Cambia Industria en el perfil y vuelve a los resultados. Las explicaciones deben reflejar el cambio sin pulsar Buscar de nuevo.
+5. Borra solo el perfil de prueba. Los resultados deben seguir disponibles en su orden original.
+
+**Pruebas automatizadas previstas:** usar fichas simuladas para verificar traducciones, acentos, palabras repetidas, empates, cero coincidencias y búsqueda sin perfil. Comprobar que la consulta no contiene datos del perfil.
+
+**Resultados de pruebas:** pendientes de implementación.
+
+**Pendientes:** aprobar el alcance y el método de comparación antes de programar.
