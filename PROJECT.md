@@ -38,3 +38,7 @@ La búsqueda manual por palabra clave muestra hasta 20 convocatorias publicadas 
 ## Tarea 3. Mi Organización
 
 Dos pestañas horizontales separan Buscar Subvenciones y Mi Organización. Desde esta versión un perfil único se guarda en SQLite local mediante sqlite3 de Python. Los cinco campos se recuperan al reiniciar, se editan juntos y solo se borran tras confirmar. El perfil sigue fuera de las consultas a Grants.gov.
+
+## Tarea 4. Afinidad con el perfil
+
+En Buscar Subvenciones, la opción «Ordenar por afinidad con mi perfil» compara en el equipo los cinco campos guardados con el título de cada convocatoria. No distingue mayúsculas ni acentos, ignora palabras comunes y usa palabras completas y un pequeño glosario español-inglés en `compatibilidad.py`. Cada ficha indica cuántos campos coinciden y con qué palabras. Las fichas con más campos en común aparecen primero; las demás siguen visibles. La afinidad no confirma la elegibilidad. A Grants.gov solo se envía la palabra clave.

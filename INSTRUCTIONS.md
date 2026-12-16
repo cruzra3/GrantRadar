@@ -73,3 +73,7 @@ Referencias: [Codex](https://developers.openai.com/codex/guides/agents-md), [Pro
 ## Prompt Maestro
 
 > Lee `INSTRUCTIONS.md`, `PROJECT.md`, `PROGRESS.md` y el código relevante. Cumple todas las reglas de `INSTRUCTIONS.md`, asume el rol indicado, identifica la tarea actual y sigue su ciclo obligatorio. No supongas información ni avances sin mi aprobación.
+
+## Ajuste de GrantRadar: número de tareas
+
+El 16 de diciembre de 2026 el usuario aprobó aumentar el máximo de tareas de GrantRadar de 5 a 7. Para este proyecto, este límite sustituye al de la sección «Objetivo». Una octava tarea requiere consulta previa.

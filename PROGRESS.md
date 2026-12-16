@@ -108,9 +108,9 @@
 
 ## Tarea 4. Ordenar las subvenciones por afinidad con el perfil
 
-**Tarea y estado:** pendiente de aprobación. Plan propuesto el 14 de diciembre de 2026.
+**Tarea y estado:** en curso. Plan propuesto el 14 de diciembre de 2026 y aprobado el 15 de diciembre de 2026, con un ajuste: tras guardar el perfil, la pantalla se vuelve a dibujar para que la afinidad use los datos nuevos. El 16 de diciembre de 2026 el usuario pidió rediseñar la afinidad con un campo «Palabras de afinidad (en inglés)». El rediseño está más abajo y está pendiente de aprobación para programar.
 
-**Plan de trabajo**
+**Plan de trabajo original (14 de diciembre de 2026; lo sustituye el rediseño)**
 
 El objetivo es ayudar a la organización a decidir qué convocatorias revisar primero. La búsqueda actual recupera hasta 20 fichas con título, agencia, cierre y enlace. Para esta primera versión se comparará el perfil con los títulos. La afinidad indica coincidencias de palabras y no confirma la elegibilidad.
 
@@ -123,18 +123,211 @@ El objetivo es ayudar a la organización a decidir qué convocatorias revisar pr
 
 **Criterios de éxito:** se conservan todas las fichas y sus enlaces, el orden se puede restaurar, cada coincidencia se puede comprobar y el perfil permanece en el equipo. La pantalla explica que un título puede omitir requisitos y dirige al usuario a la ficha oficial.
 
-**Cambios realizados:** solo se registró el plan.
+**Cambios realizados:**
 
-**Plan de pruebas manuales**
+- `compatibilidad.py` (nuevo): normaliza el texto, quita acentos, mayúsculas y palabras comunes, e ignora palabras de menos de 3 letras. Compara palabras completas, directas o traducidas con un glosario de unas 30 palabras en español. Cuenta cada campo una sola vez y ordena con `sorted`, que respeta el orden de Grants.gov en los empates.
+- `app.py`: lee el perfil guardado al mostrar resultados. Sin perfil, explica dónde crearlo; si SQLite falla, avisa y muestra el orden original. Con perfil, ofrece la opción de afinidad, la advertencia de elegibilidad y el detalle por ficha. Las coincidencias se muestran con `st.text`, así el texto de Grants.gov no se interpreta como formato.
+- Ajuste aprobado: al guardar el perfil, `app.py` vuelve a dibujar la pantalla con `st.rerun()`. El aviso «Perfil guardado en este equipo» se muestra después, igual que el de borrado.
+- `PROJECT.md` y `README.md`: alcance, uso y limitaciones. No se añadieron dependencias ni servicios.
 
-1. En una instalación de prueba sin perfil, busca «health». Debes poder buscar sin crear una organización.
-2. Guarda un perfil ficticio con «Salud» en Industria y «Puerto Rico» en Ubicación. Activa la opción. Si un título incluye «Health», debe aparecer la coincidencia con Industria.
-3. Revisa las fichas. Las que tengan más campos en común deben aparecer primero. Desactiva la opción y comprueba que vuelve el orden inicial.
-4. Cambia Industria en el perfil y vuelve a los resultados. Las explicaciones deben reflejar el cambio sin pulsar Buscar de nuevo.
-5. Borra solo el perfil de prueba. Los resultados deben seguir disponibles en su orden original.
+**Rediseño de la afinidad (propuesto el 16 de diciembre de 2026)**
 
-**Pruebas automatizadas previstas:** usar fichas simuladas para verificar traducciones, acentos, palabras repetidas, empates, cero coincidencias y búsqueda sin perfil. Comprobar que la consulta no contiene datos del perfil.
+Objetivo: la organización escribe en inglés las palabras o frases que le interesan. La afinidad usa solo esas palabras. Los cinco campos actuales solo describen a la organización y no se usan para la afinidad.
 
-**Resultados de pruebas:** pendientes de implementación.
+Decisiones del usuario:
 
-**Pendientes:** aprobar el alcance y el método de comparación antes de programar.
+- Se añade un campo opcional, «Palabras de afinidad (en inglés)». Debajo lleva la nota «Palabras afines en inglés». Se acepta cualquier palabra, sin glosario.
+- Las palabras o frases se separan con comas. Las comillas son opcionales: `'mental health', 'housing'` y `mental health, housing` funcionan igual.
+- Cada palabra o frase se compara completa con el título.
+- Un término que contenga la palabra clave buscada no cuenta para la afinidad. Ejemplo: al buscar `health`, no cuentan `'health'` ni `'mental health'`. Argumento en contra, registrado: `'mental health'` es más específica que la búsqueda y dejaría de ayudar a ordenar.
+- Se quitan el glosario y la lista de palabras comunes. Junto a la palabra clave aparece «Escribe la palabra clave en inglés». No se bloquea ninguna búsqueda.
+- El proyecto pasa de 5 a 7 tareas como máximo. Queda anotado al final de INSTRUCTIONS.md.
+
+Funciones:
+
+1. `database.py`: añadir la columna `palabras_afinidad` (texto, vacía si no hay palabras). Al abrir la base, si la tabla existente no tiene la columna, se agrega con `ALTER TABLE` y el perfil ya guardado se conserva. Sin este paso, SQLite rechazaría guardar 6 valores en una tabla de 5 columnas. Los cinco campos siguen siendo obligatorios.
+2. Mi Organización: el campo nuevo va después de «Tipo de proyecto», con la nota «Palabras afines en inglés». Un ejemplo dentro del campo muestra el formato. El resumen muestra los términos leídos o «Sin palabras de afinidad».
+3. `compatibilidad.py`: separar el texto por comas y quitar espacios y comillas (' " ‘ ’ “ ”). Ignorar los términos vacíos y los repetidos, sin distinguir mayúsculas ni acentos. Un término coincide si todas sus palabras aparecen juntas y en el mismo orden en el título. Ejemplo: `'mental health'` coincide con «Mental Health Services», pero no con «Health and Mental Services». El guion cuenta como separador: `low-income` coincide con «Low Income». El singular y el plural siguen sin coincidir.
+4. Buscar Subvenciones: la aplicación recuerda la palabra usada en la última búsqueda.
+   - Sin perfil, o con el campo vacío, se ve «Para ordenar por afinidad, agrega palabras de afinidad en Mi Organización» y no aparece el interruptor.
+   - Con términos, el interruptor funciona como ahora. Cada ficha muestra, por ejemplo, «Afinidad: 2 de 3 palabras coinciden» y debajo «'youth', 'research'».
+   - El total cuenta solo los términos que no contienen la palabra buscada. Una nota indica cuáles no cuentan y por qué.
+   - Si todos los términos contienen la palabra buscada, se explica que no hay con qué ordenar y se mantiene el orden original.
+5. Se conservan la numeración «Subvención N de total», el orden estable en los empates, la advertencia de elegibilidad, el recálculo sin una consulta nueva y la recarga tras guardar. A Grants.gov solo se envía la palabra clave. No se añaden dependencias.
+
+Archivos previstos: `database.py`, `compatibilidad.py`, `app.py`, `PROJECT.md` y `README.md` para describir el nuevo alcance, `INSTRUCTIONS.md` con el límite de 7 tareas y `PROGRESS.md`.
+
+Criterios de éxito:
+
+- El perfil guardado antes del cambio se abre con sus cinco datos y el campo nuevo vacío.
+- Las palabras de afinidad se guardan, se editan, se recuperan al reiniciar y se borran con el perfil.
+- Solo los términos escritos cuentan, completos y en orden, con o sin comillas.
+- Los términos que contienen la palabra buscada no suman, y la pantalla lo explica.
+- Todas las fichas conservan su número y su enlace, y el orden original se puede restaurar.
+- El perfil no sale del equipo.
+
+**Pruebas automatizadas previstas (rediseño):** con fichas simuladas, una base temporal y AppTest:
+
+- crear la columna en una base de 5 columnas sin perder el registro;
+- leer términos con comillas simples, dobles y tipográficas, sin comillas, vacíos y repetidos;
+- coincidencias de frases completas y en orden, y no coincidencias de frases desordenadas o de una palabra dentro de otra (`art` en «Department»);
+- excluir términos que contengan la palabra clave;
+- caso en que se excluyen todos los términos;
+- empates estables y numeración;
+- perfil sin palabras, edición y recálculo sin una consulta nueva, y borrado;
+- comprobar que la consulta solo lleva la palabra clave.
+
+**Plan de pruebas manuales (rediseño)**
+
+Usa solo datos inventados. La prueba 9 borra el perfil: si el perfil guardado tiene datos reales, cópialos en una nota antes de empezar.
+
+**Antes de empezar**
+
+1. Abre la Terminal y entra a la carpeta GrantRadar.
+2. Escribe `source .venv/bin/activate` y pulsa Enter.
+3. Escribe `python -m streamlit run app.py --server.address 127.0.0.1` y pulsa Enter.
+4. Abre en el navegador la dirección que aparece en la Terminal.
+5. Apaga la traducción automática del navegador. En Chrome, pulsa el ícono de traducir en la barra de direcciones y elige «No traducir nunca este sitio». Si la página está traducida, la pantalla puede mostrar texto viejo o mal traducido.
+
+**Resultado esperado:** ves el título GrantRadar, dos pestañas y textos en español. Los títulos de Grants.gov aparecerán en inglés.
+
+**Prueba 1. El perfil anterior sigue ahí**
+
+1. Abre «Mi Organización».
+
+**Resultado esperado:** si ya tenías un perfil guardado, ves sus cinco datos igual que antes. Hay un campo nuevo, «Palabras de afinidad (en inglés)», vacío y con la nota «Palabras afines en inglés». Si no tenías perfil, todo está vacío.
+
+**Prueba 2. Buscar sin palabras de afinidad**
+
+1. Si no hay perfil, escribe estos datos y pulsa «Guardar perfil». Deja vacío el campo de palabras de afinidad.
+   - Misión: `Apoyar a jóvenes con educación`
+   - Ubicación: `Puerto Rico`
+   - Industria: `Salud`
+   - Población atendida: `Familias`
+   - Tipo de proyecto: `Investigación`
+2. Abre «Buscar Subvenciones». Junto a «Palabra clave» debe verse «Escribe la palabra clave en inglés».
+3. Escribe `health` y pulsa «Buscar».
+4. Escribe en un papel los títulos de las 3 primeras fichas, en orden.
+
+**Resultado esperado:**
+
+- El perfil se guarda aunque el campo nuevo esté vacío.
+- Aparecen fichas numeradas: «Subvención 1 de 20», «Subvención 2 de 20»…
+- Ves el aviso «Para ordenar por afinidad, agrega palabras de afinidad en Mi Organización».
+- No aparece el interruptor.
+
+**Prueba 3. Guardar palabras de afinidad**
+
+1. Abre «Mi Organización».
+2. En «Palabras de afinidad (en inglés)», escribe exactamente: `'mental health', "youth", research, 'Youth', , housing`
+3. Pulsa «Guardar cambios».
+
+**Resultado esperado:**
+
+- Aparece «Perfil guardado en este equipo».
+- El resumen muestra cuatro términos: mental health, youth, research y housing.
+- «Youth» repetido y el espacio vacío entre comas no aparecen.
+- Los cinco datos de antes no cambiaron.
+
+**Prueba 4. Ordenar por afinidad**
+
+1. Vuelve a «Buscar Subvenciones». No pulses «Buscar».
+2. Activa «Ordenar por afinidad con mi perfil».
+3. Lee la nota que está arriba de las fichas y las primeras fichas.
+4. Desactiva el interruptor y compara los 3 primeros títulos con tu papel.
+
+**Resultado esperado:**
+
+- La nota dice que 'mental health' no cuenta, porque contiene la palabra buscada (health).
+- Cada ficha dice «Afinidad: N de 3 palabras coinciden». Debajo aparecen los términos que coinciden, por ejemplo 'research'.
+- Cada término que aparece debajo de una ficha también aparece en su título en inglés.
+- Las fichas con más coincidencias salen primero, y las de 0 siguen visibles al final.
+- La ficha de arriba dice «Subvención 1 de…».
+- Al desactivar el interruptor, los 3 primeros títulos son iguales a los de tu papel.
+
+**Prueba 5. Las frases se comparan completas**
+
+1. Busca `services`.
+2. Activa el interruptor y busca fichas que digan «Mental Health» en el título.
+
+**Resultado esperado:**
+
+- Si el título dice «Mental Health» junto y en ese orden, la ficha muestra 'mental health'.
+- Si el título tiene «Mental» y «Health» separados o en otro orden, no la muestra.
+- Si ningún título dice «Mental Health», anótalo: esta prueba depende de lo que Grants.gov tenga publicado ese día.
+
+**Prueba 6. Cambiar las palabras sin volver a buscar**
+
+1. Abre «Mi Organización».
+2. Cambia las palabras de afinidad a `water, housing` y pulsa «Guardar cambios».
+3. Vuelve a «Buscar Subvenciones». No pulses «Buscar».
+
+**Resultado esperado:**
+
+- Las fichas son las mismas.
+- Ahora dice «N de 2 palabras coinciden».
+- Solo aparecen water o housing debajo de las fichas.
+
+**Prueba 7. Todas las palabras contienen la búsqueda**
+
+1. Cambia las palabras de afinidad a `'mental health', health` y guarda.
+2. Busca `health` y activa el interruptor.
+
+**Resultado esperado:** un aviso explica que todas tus palabras de afinidad contienen la palabra buscada. Las fichas quedan en el orden original.
+
+**Prueba 8. Error en los campos obligatorios**
+
+1. En «Mi Organización», borra el texto de Ubicación, escribe solo espacios y pulsa «Guardar cambios».
+
+**Resultado esperado:** aparece «Completa estos campos: Ubicación.». El resumen anterior y las palabras de afinidad no cambian.
+
+**Prueba 9. Borrar el perfil**
+
+1. Marca «Confirmo que quiero borrar el perfil de este equipo» y pulsa «Eliminar perfil».
+2. Vuelve a «Buscar Subvenciones».
+
+**Resultado esperado:**
+
+- Aparece «Perfil eliminado» y los seis campos quedan vacíos.
+- Las fichas siguen visibles y desaparece el interruptor.
+- Vuelve el aviso de agregar palabras de afinidad.
+
+**Prueba 10. Computadora y móvil**
+
+1. Guarda otra vez un perfil de prueba con `youth, research`.
+2. Busca `education` y activa el interruptor con la ventana grande.
+3. Haz la ventana del ancho de un teléfono.
+
+**Resultado esperado:**
+
+- En los dos tamaños se leen el número, el título, la afinidad y los términos.
+- Se puede pulsar «Abrir ficha oficial» sin mover la pantalla hacia los lados.
+- Al terminar, borra el perfil de prueba y vuelve a escribir el perfil real si lo copiaste.
+
+**Para terminar:** en la Terminal, pulsa Ctrl+C.
+
+**Resultados de pruebas de la versión anterior (15 de diciembre de 2026; se repetirán con el rediseño):**
+
+- Pasó `.venv/bin/python -m py_compile app.py compatibilidad.py database.py grants_gov.py`.
+- Un script temporal con `.venv/bin/python`, fichas simuladas, una base SQLite temporal y AppTest ejecutó 24 comprobaciones. Revisó acentos, traducciones, palabras repetidas, palabras completas, palabras comunes, cero coincidencias, empates estables y búsqueda sin perfil. También revisó la opción visible justo después de guardar, el orden por afinidad, la advertencia, las fichas conservadas con su enlace, la vuelta al orden original, el recálculo sin una consulta nueva y el borrado. Además comprobó que la consulta solo recibió la palabra clave.
+- La primera ejecución se detuvo por un error del script de prueba al unir dos listas de AppTest. En la segunda falló una comprobación: se esperaba que «Familias rurales» coincidiera con «Rural». La aplicación siguió el plan, porque las palabras completas no unen singular y plural. Se corrigió lo esperado y las 24 comprobaciones pasaron.
+- Una consulta real a Grants.gov con `health` y un perfil ficticio ordenó 20 fichas. 19 tuvieron alguna coincidencia y las primeras mostraron 3 de 5 campos con «salud → health» e «investigacion → research».
+- No se probó en un navegador. Las pruebas manuales quedan pendientes para el usuario.
+
+**Pendientes:**
+
+- Aprobar el rediseño de la afinidad antes de programar.
+- Tras programarlo: ejecutar las pruebas automatizadas y el plan de pruebas manuales del rediseño, en escritorio y en móvil.
+- Limitaciones que se mantienen: solo se compara el título, y el singular y el plural no coinciden. El glosario deja de usarse.
+- Hallazgo del 16 de diciembre de 2026: con la traducción automática de Chrome activa, la pantalla mostraba títulos traducidos y texto viejo («Industria: salud → salud»), aunque la base de datos tenía Industria = Agua. No es un error del programa. El plan manual pide apagar la traducción.
+- Las tareas 5 a 7 no están definidas. Se crearán sus secciones cuando el usuario indique su contenido.
+- Solicitar la aprobación de cierre.
+
+**Ajuste propuesto el 16 de diciembre de 2026: número en cada ficha.** El usuario pidió numerar las fichas para saber cuántas hay. En app.py, cada ficha mostraría arriba del título «Subvención 3 de 20», según su posición en la pantalla. Con la afinidad activa, la numeración seguiría el orden nuevo, así que la ficha de arriba siempre sería la 1. Se verificaría con AppTest que los números van de 1 al total sin saltos, con la opción activa y sin ella. Archivos: app.py, README.md y PROGRESS.md. Aprobado el 16 de diciembre de 2026.
+
+**Cambio y resultados.** En app.py, cada ficha muestra «Subvención N de total» arriba del título; el número sale de `enumerate`, que cuenta las fichas en el orden de la pantalla. En README.md se añadió una frase. Pasaron `.venv/bin/python -m py_compile app.py` y `git diff --check -- app.py README.md`. AppTest con fichas simuladas y una base temporal confirmó 1, 2 y 3 de 3 sin perfil, con la afinidad activa (la ficha que subió al primer lugar muestra el 1) y al desactivarla. Con 20 fichas, los números van del 1 al 20 sin saltos. Las 24 comprobaciones anteriores de la tarea 4 siguen pasando. No se probó en el navegador.
+
+1. Busca `health` en Buscar Subvenciones.
+2. Mira la primera ficha: arriba del título debe decir «Subvención 1 de 20» (o el total que muestre Grants.gov ese día).
+3. Baja hasta la última ficha: debe decir, por ejemplo, «Subvención 20 de 20».
+4. Si tienes un perfil guardado, activa «Ordenar por afinidad con mi perfil». La ficha de arriba debe decir otra vez «Subvención 1 de…».
