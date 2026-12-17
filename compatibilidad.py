@@ -1,93 +1,67 @@
-# Comparamos el perfil con los títulos de las convocatorias sin usar internet.
+# Comparamos las palabras de afinidad del perfil con los títulos, sin usar internet.
 import re
 import unicodedata
 
-# Palabras muy comunes que no ayudan a saber de qué trata una convocatoria.
-PALABRAS_COMUNES = {
-    # Español
-    "con", "como", "del", "las", "los", "para", "por", "que", "sin", "sobre",
-    "una", "uno", "unos", "unas", "entre", "desde", "hasta", "mas", "sus", "este",
-    "esta", "estos", "estas", "otro", "otros", "todo", "todos", "nuestra", "nuestro",
-    "proyecto", "proyectos", "programa", "programas", "organizacion",
-    # Inglés
-    "and", "for", "the", "with", "from", "into", "that", "this", "their", "our",
-    "fiscal", "year", "program", "programs", "project", "projects", "grant", "grants",
-    "funding", "opportunity", "notice",
-}
-
-# Glosario pequeño y revisable: palabra en español sin acentos -> palabras en inglés.
-GLOSARIO = {
-    "salud": ["health"],
-    "educacion": ["education", "educational"],
-    "escuela": ["school"],
-    "escuelas": ["schools"],
-    "ninos": ["children", "child"],
-    "jovenes": ["youth"],
-    "mujeres": ["women"],
-    "familias": ["families"],
-    "comunidad": ["community"],
-    "comunidades": ["communities"],
-    "vivienda": ["housing"],
-    "agricultura": ["agriculture", "agricultural"],
-    "alimentos": ["food"],
-    "agua": ["water"],
-    "energia": ["energy"],
-    "ambiente": ["environment", "environmental"],
-    "ambiental": ["environmental"],
-    "investigacion": ["research"],
-    "ciencia": ["science"],
-    "ciencias": ["sciences"],
-    "tecnologia": ["technology"],
-    "arte": ["art", "arts"],
-    "artes": ["arts"],
-    "cultura": ["culture", "cultural"],
-    "desarrollo": ["development"],
-    "empleo": ["employment", "workforce"],
-    "capacitacion": ["training"],
-    "veteranos": ["veterans"],
-    "discapacidad": ["disability", "disabilities"],
-    "indigenas": ["tribal", "indigenous"],
-    "seguridad": ["safety", "security"],
-}
+# Comillas que la persona puede escribir alrededor de un término; todas son opcionales.
+COMILLAS = "'\"‘’“”"
 
 
-# Quitamos acentos y mayúsculas, y separamos el texto en palabras completas.
-def palabras(texto):
+# Convertimos un texto en una lista de palabras sin mayúsculas ni acentos.
+# Ejemplo: «Mental-Health» se vuelve ("mental", "health"). El guion separa palabras.
+def normalizar(texto):
     sin_acentos = unicodedata.normalize("NFKD", texto.lower())
     sin_acentos = "".join(letra for letra in sin_acentos if not unicodedata.combining(letra))
-    return [
-        palabra
-        for palabra in re.findall(r"[a-z0-9]+", sin_acentos)
-        if len(palabra) >= 3 and palabra not in PALABRAS_COMUNES
-    ]
+    return tuple(re.findall(r"[a-z0-9]+", sin_acentos))
 
 
-# Buscamos qué palabras de un campo aparecen en el título, solas o traducidas.
-# Ejemplo: «Salud» en el perfil coincide con «Health» y se explica como «salud → health».
-def coincidencias_de_campo(valor, palabras_titulo):
-    encontradas = []
-    for palabra in dict.fromkeys(palabras(valor)):
-        if palabra in palabras_titulo:
-            encontradas.append(palabra)
-        for traduccion in GLOSARIO.get(palabra, []):
-            if traduccion != palabra and traduccion in palabras_titulo:
-                encontradas.append(f"{palabra} → {traduccion}")
-    return encontradas
+# Leemos el campo del perfil: separamos por comas y quitamos espacios y comillas.
+# Ejemplo: "'mental health', youth, 'Youth', ," da ["mental health", "youth"].
+def leer_terminos(texto):
+    terminos = []
+    vistos = set()
+    for parte in texto.split(","):
+        termino = " ".join(parte.strip().strip(COMILLAS).split())
+        clave = normalizar(termino)
+        # Saltamos los vacíos y los repetidos, aunque cambien mayúsculas o comillas.
+        if clave and clave not in vistos:
+            vistos.add(clave)
+            terminos.append(termino)
+    return terminos
 
 
-# Revisamos los campos uno por uno. Cada campo cuenta una sola vez aunque coincida varias veces.
-def analizar(perfil, titulo):
-    palabras_titulo = set(palabras(titulo))
-    resultado = {}
-    for campo, valor in perfil.items():
-        encontradas = coincidencias_de_campo(valor, palabras_titulo)
-        if encontradas:
-            resultado[campo] = encontradas
-    return resultado
+# Pasamos el campo en limpio para guardarlo igual a como se usará.
+# Ejemplo: "youth, 'Youth', , research" se guarda como "'youth', 'research'".
+def texto_limpio(texto):
+    return ", ".join(f"'{termino}'" for termino in leer_terminos(texto))
 
 
-# Ponemos primero las fichas con más campos en común.
+# Separamos el término igual a la palabra buscada, porque casi todas las fichas lo tienen.
+# Al buscar «health», 'health' no cuenta, pero 'mental health' sí.
+def separar_terminos(terminos, palabra_clave):
+    clave = normalizar(palabra_clave)
+    cuentan = [termino for termino in terminos if normalizar(termino) != clave]
+    excluidos = [termino for termino in terminos if normalizar(termino) == clave]
+    return cuentan, excluidos
+
+
+# Un término coincide si todas sus palabras están juntas y en el mismo orden en el título.
+# 'mental health' coincide con «Mental Health Services», pero no con «Health and Mental».
+def contiene(palabras_titulo, palabras_termino):
+    largo = len(palabras_termino)
+    return any(
+        palabras_titulo[inicio:inicio + largo] == palabras_termino
+        for inicio in range(len(palabras_titulo) - largo + 1)
+    )
+
+
+# Devolvemos los términos que aparecen en un título, en el orden en que se escribieron.
+def coincidencias(terminos, titulo):
+    palabras_titulo = normalizar(titulo)
+    return [termino for termino in terminos if contiene(palabras_titulo, normalizar(termino))]
+
+
+# Ponemos primero las fichas con más términos en común.
 # sorted es estable: en un empate se respeta el orden que dio Grants.gov.
-def ordenar(fichas, perfil):
-    analizadas = [(ficha, analizar(perfil, ficha["titulo"])) for ficha in fichas]
+def ordenar(fichas, terminos):
+    analizadas = [(ficha, coincidencias(terminos, ficha["titulo"])) for ficha in fichas]
     return sorted(analizadas, key=lambda par: len(par[1]), reverse=True)

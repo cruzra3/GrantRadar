@@ -37,8 +37,10 @@ Para comprobar la sintaxis ejecuta `python -m py_compile app.py database.py` en 
 
 ## Ordenar por afinidad
 
-Después de una búsqueda, si hay un perfil guardado, activa **Ordenar por afinidad con mi perfil**. Cada ficha muestra cuántos de los cinco campos tienen palabras en común con el título, por ejemplo `Industria: salud → health`. Las flechas indican traducciones del glosario de `compatibilidad.py`, que puedes revisar y ampliar. Desactiva la opción para volver al orden de Grants.gov.
+En **Mi Organización**, escribe en **Palabras de afinidad (en inglés)** las palabras o frases que te interesan, separadas por comas. Las comillas son opcionales: `'mental health', 'housing'` y `mental health, housing` funcionan igual. Este campo es opcional y es el único que se usa para la afinidad. Al guardar, el campo se pasa en limpio: `'mental health', 'housing'`, sin repetidos ni espacios vacíos.
 
-La comparación ocurre en este equipo y solo usa el título. Usa palabras completas, así que un singular y su plural no coinciden. Una coincidencia no significa que la organización cumpla los requisitos: abre siempre la ficha oficial.
+Después de una búsqueda, activa **Ordenar por afinidad con mi perfil**. Cada ficha muestra, por ejemplo, `Afinidad: 2 de 4 palabras coinciden` y cuáles coinciden. Una frase coincide solo si sus palabras aparecen juntas y en el mismo orden en el título. El término igual a la palabra buscada no cuenta, porque casi todas las fichas lo tienen: al buscar `health`, `'health'` no suma, pero `'mental health'` sí. Desactiva la opción para volver al orden de Grants.gov.
+
+La comparación ocurre en este equipo y solo usa el título. El singular y el plural no coinciden. Una coincidencia no significa que la organización cumpla los requisitos: abre siempre la ficha oficial. Si el navegador traduce la página, apaga la traducción para ver los títulos y las coincidencias reales.
 
 Para comprobar la sintaxis ejecuta `python -m py_compile app.py compatibilidad.py database.py grants_gov.py`. Sigue las pruebas de la tarea 4 en [PROGRESS.md](PROGRESS.md) con datos ficticios.
