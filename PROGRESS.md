@@ -1,5 +1,25 @@
 # Progreso de GrantRadar
 
+## Estado del proyecto: MVP
+
+**Estado:** MVP registrado el 17 de diciembre de 2026, por decisión del usuario.
+
+**Incluye:** tareas 1 a 4, completadas y con commit `1de5677`.
+
+1. Perfil de la organización con los cinco campos obligatorios.
+2. Búsqueda por palabra clave en Grants.gov, hasta 20 convocatorias.
+3. Mi Organización con SQLite local, con edición y borrado confirmado.
+4. Afinidad por palabras de afinidad en inglés, con numeración de fichas.
+
+**No incluye:** tareas 5 a 7, que no están definidas. Tampoco incluye calendario de cierres, notificaciones, requisitos ni montos.
+
+**Pendientes conocidos:**
+- `AGENTS.md` sigue describiendo una plantilla vacía.
+- La afinidad solo compara el título; el singular y el plural no coinciden.
+- El navegador puede traducir la página y confundir los textos. El plan de pruebas pide apagar la traducción.
+
+--------------------------------------------------
+
 ## Tarea 1. Crear el perfil de la organización
 
 **Tarea y estado:** completada. El usuario aprobó el cierre el 9 de diciembre de 2026. La implementación quedó registrada en el commit `71d6f1e`.
